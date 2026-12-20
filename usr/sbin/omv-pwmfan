@@ -18,6 +18,7 @@ DEFAULT_CONFIG = {
     "pwm_chip": "/sys/class/pwm/pwmchip0",
     "pwm_channel": 0,
     "pwm_period": 40000,
+    "pwm_invert": False,
     "update_interval": 60,
     "temp1": 28,
     "temp2": 31,
@@ -50,6 +51,20 @@ def to_int(value, default):
         return int(value)
     except (TypeError, ValueError):
         return default
+
+
+def to_bool(value, default=False):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in ("1", "true", "yes", "on"):
+            return True
+        if normalized in ("0", "false", "no", "off", ""):
+            return False
+    return default
 
 
 def normalize_config(raw):
@@ -92,9 +107,10 @@ def normalize_config(raw):
         nvme_drives = []
     config["nvme_drives"] = nvme_drives
 
-    config["hdd_standby"] = bool(config.get("hdd_standby", True))
+    config["hdd_standby"] = to_bool(config.get("hdd_standby", True), True)
     config["pwm_channel"] = to_int(config.get("pwm_channel"), 0)
     config["pwm_period"] = max(1, to_int(config.get("pwm_period"), 40000))
+    config["pwm_invert"] = to_bool(config.get("pwm_invert", False), False)
     config["update_interval"] = max(5, to_int(config.get("update_interval"), 60))
 
     for key, default in (
@@ -151,13 +167,17 @@ def pwm_hardware_available(config):
 
 
 def write_status(config, temp, speed):
+    logical_speed = clamp(int(speed), 0, 100)
+    invert = bool(config.get("pwm_invert", False))
     status = {
         "timestamp": int(time.time()),
         "temperature": temp,
-        "speed": int(speed),
+        "speed": int(logical_speed),
         "temp_source": config["temp_source"],
         "pwm_channel": config["pwm_channel"],
         "pwm_period": config["pwm_period"],
+        "pwm_invert": invert,
+        "pwm_duty_percent": int(effective_duty_percent(logical_speed, invert=invert)),
     }
     tmp_path = f"{STATUS_PATH}.tmp"
     try:
@@ -309,10 +329,19 @@ def setup_pwm(config):
     return pwm_channel_path
 
 
-def set_fan_speed(pwm_channel_path, period, percent):
-    duty_cycle_path = os.path.join(pwm_channel_path, "duty_cycle")
+def effective_duty_percent(percent, invert=False):
     percent = clamp(int(percent), 0, 100)
-    duty = int((percent / 100.0) * period)
+    return (100 - percent) if invert else percent
+
+
+def compute_duty_cycle(period, percent, invert=False):
+    duty_percent = effective_duty_percent(percent, invert=invert)
+    return int((duty_percent / 100.0) * period)
+
+
+def set_fan_speed(pwm_channel_path, period, percent, invert=False):
+    duty_cycle_path = os.path.join(pwm_channel_path, "duty_cycle")
+    duty = compute_duty_cycle(period, percent, invert=invert)
     with open(duty_cycle_path, "w", encoding="utf-8") as handle:
         handle.write(str(duty))
 
@@ -327,16 +356,27 @@ def main():
 
     log("PWM Fan Service Started")
 
+    invert = bool(config["pwm_invert"])
     while not STOP_REQUESTED:
         temp = get_temperature(config)
         if temp is None:
             speed = config["failsafe_speed"]
-            log(f"No temperature data | Setting fans to: {speed}%")
+            suffix = (
+                f" (inverted PWM duty: {effective_duty_percent(speed, invert=True)}%)"
+                if invert
+                else ""
+            )
+            log(f"No temperature data | Setting fans to: {speed}%{suffix}")
         else:
             speed = calculate_speed(temp, config)
-            log(f"Hottest Source: {temp:.1f}C | Setting Fans to: {speed}%")
+            suffix = (
+                f" (inverted PWM duty: {effective_duty_percent(speed, invert=True)}%)"
+                if invert
+                else ""
+            )
+            log(f"Hottest Source: {temp:.1f}C | Setting Fans to: {speed}%{suffix}")
 
-        set_fan_speed(pwm_channel_path, config["pwm_period"], speed)
+        set_fan_speed(pwm_channel_path, config["pwm_period"], speed, invert=invert)
         write_status(config, temp, speed)
 
         for _ in range(config["update_interval"]):
@@ -344,7 +384,13 @@ def main():
                 break
             time.sleep(1)
 
-    set_fan_speed(pwm_channel_path, config["pwm_period"], config["failsafe_speed"])
+    failsafe = config["failsafe_speed"]
+    if invert:
+        log(
+            f"Stopping | Setting failsafe fans to: {failsafe}% "
+            f"(inverted PWM duty: {effective_duty_percent(failsafe, invert=True)}%)"
+        )
+    set_fan_speed(pwm_channel_path, config["pwm_period"], failsafe, invert=invert)
 
 
 if __name__ == "__main__":

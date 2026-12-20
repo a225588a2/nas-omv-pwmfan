@@ -2,10 +2,10 @@ Source: openmediavault-pwmfan
 Section: misc
 XB-Plugin-Section: system
 Priority: optional
-Maintainer: OpenMediaVault Plugin Developers <plugins@omv-extras.org>
+Maintainer: jackzz <a225588a2@gmail.com>
 Build-Depends: debhelper (>= 13 )
 Standards-Version: 4.3.0
-Homepage: http://omv-extras.org/
+Homepage: https://github.com/a225588a2/nas-omv-pwmfan
 
 Package: openmediavault-pwmfan
 Architecture: all
@@ -14,4 +14,5 @@ Depends: openmediavault (>= 8.0),
          smartmontools,
          ${misc:Depends}
 Description: OpenMediaVault PWM fan controller plugin
- PWM fan controller using sysfs PWM and optional HDD/CPU temperature sources.
+ PWM fan controller using sysfs PWM with optional HDD/NVMe/CPU temperature sources
+ and software Active-Low PWM output inversion (pwm_invert).

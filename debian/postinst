@@ -39,6 +39,10 @@ case "$1" in
                 omv-confdbadm migrate "conf.service.pwmfan" "${oldver}"
             fi
         fi
+
+        if [ -d /run/systemd/system ] && systemctl is-active --quiet openmediavault-pwmfan.service; then
+            systemctl restart openmediavault-pwmfan.service || true
+        fi
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

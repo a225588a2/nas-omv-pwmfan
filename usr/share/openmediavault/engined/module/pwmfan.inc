@@ -57,6 +57,7 @@ class Pwmfan extends \OMV\Engine\Module\ServiceAbstract implements
             "pwm_chip" => (string) $object->get("pwm_chip"),
             "pwm_channel" => (int) $object->get("pwm_channel"),
             "pwm_period" => (int) $object->get("pwm_period"),
+            "pwm_invert" => (bool) $object->get("pwm_invert"),
             "update_interval" => (int) $object->get("update_interval"),
             "temp1" => (int) $object->get("temp1"),
             "temp2" => (int) $object->get("temp2"),

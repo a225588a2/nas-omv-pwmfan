@@ -16,3 +16,22 @@ Description: OpenMediaVault PWM fan controller plugin
  PWM fan controller using sysfs PWM and optional HDD/CPU temperature sources.
 Plugin-Section: system
 
+Package: openmediavault-pwmfan
+Version: 8.1.0-1
+Architecture: all
+Maintainer: jackzz <a225588a2@gmail.com>
+Installed-Size: 184
+Depends: openmediavault (>= 8.0), python3, smartmontools
+Filename: ./openmediavault-pwmfan_8.1.0-1_all.deb
+Size: 11936
+MD5sum: dd0e5501eeb459974b419136841ad3d3
+SHA1: 35ce850299ebe3ce427993f5c3bb6be9d586d618
+SHA256: 3f9f8754d2f2ec2acb93a9c37c2e0729c78880c57cdc91199ba53b59607a7762
+Section: misc
+Priority: optional
+Homepage: https://github.com/a225588a2/nas-omv-pwmfan
+Description: OpenMediaVault PWM fan controller plugin
+ PWM fan controller using sysfs PWM with optional HDD/NVMe/CPU temperature sources
+ and software Active-Low PWM output inversion (pwm_invert).
+Plugin-Section: system
+

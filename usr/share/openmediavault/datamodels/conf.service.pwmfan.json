@@ -45,6 +45,10 @@
 			"minimum": 1,
 			"default": 40000
 		},
+		"pwm_invert": {
+			"type": "boolean",
+			"default": false
+		},
 		"update_interval": {
 			"type": "integer",
 			"minimum": 5,

@@ -40,6 +40,10 @@
 				"type": "integer",
 				"required": true
 			},
+			"pwm_invert": {
+				"type": "boolean",
+				"required": true
+			},
 			"update_interval": {
 				"type": "integer",
 				"required": true

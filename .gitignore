@@ -1,5 +1,6 @@
 # Build artifacts
 *.deb
+!docs/*.deb
 *.buildinfo
 *.changes
 *.dsc
@@ -12,6 +13,11 @@
 /debian/*.debhelper.log
 /debian/*.substvars
 /debian/*.log
+/debian/debhelper-build-stamp
+/debian/*.debhelper
+/build/
+__pycache__/
+*.pyc
 
 # Local reference repos
 /_omv-core/
