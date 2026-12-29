@@ -22,7 +22,7 @@ duty_cycle   = int((duty_percent / 100.0) * period)
 
 ### Migrating an Inverted Workaround Curve
 
-After installing `8.1.0-1` and applying changes in the OMV WebUI (**Services → PWM Fan → Settings**):
+After installing `8.1.0-2` and applying changes in the OMV WebUI (**Services → PWM Fan → Settings**):
 
 1. Enable **Invert PWM output (Active-Low)**.
 2. Convert your inverted curve back to a normal monotonic curve (example):
@@ -59,7 +59,7 @@ dpkg-buildpackage -b -us -uc
 Direct `.deb` installation:
 
 ```bash
-sudo dpkg -i openmediavault-pwmfan_8.1.0-1_all.deb
+sudo dpkg -i openmediavault-pwmfan_8.1.0-2_all.deb
 ```
 
 Optional GitHub Pages APT repository (enable Settings → Pages → Deploy from `/docs` on `a225588a2/nas-omv-pwmfan`):

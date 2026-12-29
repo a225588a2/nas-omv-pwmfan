@@ -4,6 +4,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -164,6 +165,23 @@ class TestOmvPwmfan(unittest.TestCase):
         )
         self.assertEqual(pwm_invert_field["type"], "checkbox")
         self.assertFalse(pwm_invert_field["value"])
+
+    def test_postinst_daemon_reload_before_restart(self):
+        postinst_path = REPO_ROOT / "debian" / "postinst"
+        res = subprocess.run(
+            ["sh", "-n", str(postinst_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+        content = postinst_path.read_text(encoding="utf-8")
+        reload_cmd = "systemctl daemon-reload"
+        restart_cmd = "systemctl restart openmediavault-pwmfan.service"
+        self.assertIn(reload_cmd, content)
+        self.assertIn(restart_cmd, content)
+        self.assertLess(content.index(reload_cmd), content.index(restart_cmd))
 
 
 if __name__ == "__main__":

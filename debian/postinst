@@ -40,8 +40,11 @@ case "$1" in
             fi
         fi
 
-        if [ -d /run/systemd/system ] && systemctl is-active --quiet openmediavault-pwmfan.service; then
-            systemctl restart openmediavault-pwmfan.service || true
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+            if systemctl is-active --quiet openmediavault-pwmfan.service; then
+                systemctl restart openmediavault-pwmfan.service || true
+            fi
         fi
     ;;
 
